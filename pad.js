@@ -82,9 +82,76 @@
   for (const event of ['blur', 'resize', 'pagehide', 'orientationchange'])
     window.addEventListener(event, reset)
   document.addEventListener('visibilitychange', reset)
+  // 仅验收链接在首个移动动作后统计 30 秒，切后台作废。结果只留本页。
+  const mode = new URLSearchParams(location.search).get('bench')
+  let sample
+  if (mode === 'on' || mode === 'off') {
+    axes[6] = Number(mode === 'off')
+    const label = document.createElement('output')
+    label.id = 'bench'
+    document.body.appendChild(label)
+    const title = mode === 'off' ? '拨草关' : '拨草开'
+    const times = []
+    let draws = 0, total = 0, start, previous, gl
+    const original = {}
+    function resetSample() {
+      times.length = 0
+      total = draws = 0
+      start = undefined
+      label.textContent = title + ' · 移动后测 30 秒'
+    }
+    resetSample()
+    const cancel = () => { if (sample) resetSample() }
+    for (const event of ['blur', 'pagehide', 'orientationchange'])
+      window.addEventListener(event, cancel)
+    document.addEventListener('visibilitychange', cancel)
+    sample = () => {
+      if (document.hidden || innerHeight > innerWidth) {
+        if (start !== undefined) resetSample()
+        return
+      }
+      const now = performance.now()
+      if (start === undefined) {
+        if (!axes[1] && !axes[2]) return
+        // Unity 已创建上下文后才读取，在计数结束时恢复原方法。
+        if (!gl) {
+          gl = document.querySelector('#valley').getContext('webgl2')
+          if (gl) for (const key of ['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced','drawRangeElements']) {
+            original[key] = gl[key]
+            gl[key] = function (...args) {
+              draws++
+              return original[key].apply(this, args)
+            }
+          }
+        }
+        draws = 0
+        start = previous = now
+      } else {
+        times.push(now - previous)
+        total += draws
+        previous = now
+        draws = 0
+      }
+      const elapsed = now - start
+      if (elapsed < 30000) {
+        const countdown = title + ' · ' + Math.ceil(30 - elapsed / 1000) + ' 秒'
+        if (label.textContent !== countdown) label.textContent = countdown
+        return
+      }
+      if (gl) Object.assign(gl, original)
+      sample = undefined
+      times.sort((a,b) => b - a)
+      const worst = times.slice(0, Math.ceil(times.length / 100))
+      const low = 1000 * worst.length / worst.reduce((a,b) => a+b, 0)
+      label.textContent = title + ' · ' + (1000 * times.length / elapsed).toFixed(1) +
+        ' FPS · 1% Low ' + low.toFixed(1) + ' · 绘制/帧 ' + (total ? Math.round(total / times.length) : '未测')
+    }
+  }
+
   window.valleyPad = {
     read(index) {
-      const value = axes[index]
+      if (index === 0 && sample) sample()
+      const value = axes[index] || 0
       if (index === 3 || index === 4) axes[index] = 0
       return value
     }

@@ -12,6 +12,8 @@ progress { width: min(248px,72vw); height: 4px; border: 0; border-radius: 4px; m
 progress::-webkit-progress-bar { background: #547864; }
 progress::-webkit-progress-value { background: #e6cd85; }
 #rotate, #pad, #desktop { display: none; }
+#bench { display: none; position: fixed; top: calc(env(safe-area-inset-top) + 12px); left: 50%; transform: translateX(-50%); padding: 7px 14px; border-radius: 18px; pointer-events: none; font: 12px system-ui; background: #132f23dc; white-space: nowrap; }
+@media (orientation: landscape) { .ready #bench { display: block; } }
 #rotate { color: #efdda3; gap: 6px; }
 .touch.ready #pad, .ready:not(.touch) #desktop { display: block; }
 #stick { width: clamp(90px,28vh,134px); aspect-ratio: 1; position: absolute; bottom: calc(23px + env(safe-area-inset-bottom)); left: calc(32px + env(safe-area-inset-left)); border: 2px solid #f7f3e88a; background: #19362655; box-shadow: inset 0 0 18px #0e28163d; border-radius: 50%; pointer-events: none; }
