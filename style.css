@@ -1,0 +1,23 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: #183e34; color: #f7f3e8; font-family: "Noto Serif CJK SC", "Songti SC", serif; }
+body, canvas, section, #pad { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+canvas { outline: none; }
+section { display: flex; align-items: center; justify-content: center; flex-direction: column; text-align: center; background: radial-gradient(ellipse at 50% 15%, #38634c, #183e34 65%, #13342d); padding: 1rem; }
+small { color: #efdda3; letter-spacing: .36em; margin: 16px 0 0 .36em; font: 600 11px system-ui; }
+h1 { font-weight: 500; font-size: clamp(21px, 4vw, 29px); letter-spacing: .12em; margin: 12px 0 8px; }
+p { font-size: 14px; line-height: 1.6; color: #dbe4cf; margin: 12px 0 0; }
+button { background: #efdda3; color: #183e34; border: 0; border-radius: 30px; margin-top: 18px; padding: 13px 26px; font-size: 16px; cursor: pointer; }
+progress { width: min(248px,72vw); height: 4px; border: 0; border-radius: 4px; margin-top: 20px; appearance: none; overflow: hidden; }
+progress::-webkit-progress-bar { background: #547864; }
+progress::-webkit-progress-value { background: #e6cd85; }
+#rotate, #pad, #desktop { display: none; }
+#rotate { color: #efdda3; gap: 6px; }
+.touch.ready #pad, .ready:not(.touch) #desktop { display: block; }
+#stick { width: clamp(90px,28vh,134px); aspect-ratio: 1; position: absolute; bottom: calc(23px + env(safe-area-inset-bottom)); left: calc(32px + env(safe-area-inset-left)); border: 2px solid #f7f3e88a; background: #19362655; box-shadow: inset 0 0 18px #0e28163d; border-radius: 50%; pointer-events: none; }
+#knob { width: 37%; aspect-ratio: 1; border-radius: 50%; position: absolute; left: 31.5%; top: 31.5%; background: #f7f3e8dc; border: 2px solid #f7f3e8; box-shadow: 0 2px 8px #14231745; }
+#stick.running, .running #knob { border-color: #ffe99a; }
+.running #knob { background: #edcf76; }
+#hint, #desktop { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 18px); font: 14px system-ui; background: #132f23b8; padding: 9px 16px; border-radius: 22px; white-space: nowrap; pointer-events: none; }
+@media (orientation: portrait) { .touch #rotate { display: flex; } .touch.ready #pad { display: none; } }
+@media (max-height: 340px) { #load svg { height: 45px; } #hint { font-size: 12px; } }

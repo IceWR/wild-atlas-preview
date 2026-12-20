@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#183e34">
+  <title>西双版纳 · 雨林漫步 | Wild Atlas</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="valley" tabindex="0" aria-label="西双版纳雨林漫步"></canvas>
+  <div id="pad" aria-label="左侧移动，右侧转向">
+    <div id="stick"><div id="knob"></div></div>
+    <span id="hint">左侧移动 · 推满奔跑　 右侧滑动转向</span>
+  </div>
+  <aside id="desktop">点击画面开始　 WASD 移动　 Shift 奔跑　 鼠标转向</aside>
+  <section id="load" role="status">
+    <svg width="76" height="76" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+      <circle cx="40" cy="40" r="37" stroke="#e6cd85" stroke-opacity=".42"/>
+      <path d="M37 53C21 52 16 39 18 26C33 29 44 35 37 53Z" fill="#b8d59f"/>
+      <path d="M41 46C33 26 51 18 63 15C63 36 57 46 41 46Z" fill="#e6cd85"/>
+      <path d="M40 65Q35 43 56 24M39 57Q36 47 24 35" stroke="#38654c" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <small>WILD ATLAS</small>
+    <h1>西双版纳 · 雨林漫步</h1>
+    <progress value="0" max="100"></progress>
+    <p id="status">正在准备林间小径…</p>
+    <button hidden type="button" id="retry">重新载入</button>
+  </section>
+  <section id="rotate">
+    <svg width="74" height="74" viewBox="0 0 74 74" stroke="currentColor" stroke-linecap="round" fill="none" stroke-width="2.4" aria-hidden="true">
+      <rect x="9" y="22" width="56" height="32" rx="6"/>
+      <path d="M56 33V43M19 14Q34 2 52 11L50 4M52 11L44 14M55 62Q40 74 22 65L24 72M22 65L30 62"/>
+    </svg>
+    <h1>请将手机横过来</h1>
+    <p>双手探索西双版纳雨林</p>
+  </section>
+  <script src="pad.js"></script>
+  <script>
+    const canvas = document.querySelector('#valley')
+    const load = document.querySelector('#load')
+    const bar = document.querySelector('progress')
+    const message = document.querySelector('#status')
+    const retry = document.querySelector('#retry')
+    let failed = false
+    function fail(reason) {
+      failed = true
+      console.error(reason)
+      document.body.classList.remove('ready')
+      load.hidden = false
+      bar.hidden = true
+      retry.hidden = false
+      message.textContent = '雨林未能载入，请检查网络或更换支持 WebGL 2 的浏览器。'
+    }
+    retry.onclick = () => location.reload()
+    canvas.addEventListener('webglcontextlost', () => fail('WebGL context lost'))
+    canvas.addEventListener('pointerdown', () => document.querySelector('#desktop').hidden = true)
+    const loader = document.createElement('script')
+    loader.src = 'Build/Web.loader.js'
+    loader.onerror = () => fail('Loader unavailable')
+    loader.onload = async () => {
+      try {
+        await createUnityInstance(canvas, {
+          dataUrl: 'Build/Web.data.unityweb',
+          frameworkUrl: 'Build/Web.framework.js.unityweb',
+          codeUrl: 'Build/Web.wasm.unityweb',
+          companyName: 'Wild Atlas', productName: 'Valley', productVersion: 'M05',
+          devicePixelRatio: Math.min(devicePixelRatio, 1.5, 1280 / Math.max(innerWidth, innerHeight)),
+          showBanner(text, type) { if (type === 'error') fail(text); else console.warn(text) }
+        }, fraction => {
+          bar.value = Math.round(fraction * 100)
+          if (!failed) message.textContent = fraction >= .9 ? '正在唤醒雨林…' : '正在载入雨林　' + bar.value + '%'
+        })
+        if (failed) return
+        load.hidden = true
+        document.body.classList.add('ready')
+        canvas.focus({preventScroll:true})
+      } catch (err) { fail(err) }
+    }
+    document.head.appendChild(loader)
+  </script>
+</body>
+</html>
