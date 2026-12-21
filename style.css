@@ -11,7 +11,14 @@ button { background: #efdda3; color: #183e34; border: 0; border-radius: 30px; ma
 progress { width: min(248px,72vw); height: 4px; border: 0; border-radius: 4px; margin-top: 20px; appearance: none; overflow: hidden; }
 progress::-webkit-progress-bar { background: #547864; }
 progress::-webkit-progress-value { background: #e6cd85; }
-#rotate, #pad, #desktop { display: none; }
+#rotate, #pad, #desktop, #scope { display: none; }
+#scope { position: fixed; right: calc(env(safe-area-inset-right) + 30px); bottom: calc(env(safe-area-inset-bottom) + 28px); width: clamp(54px,15vh,68px); aspect-ratio: 1; border-radius: 50%; margin: 0; padding: 0; place-items: center; touch-action: none; -webkit-tap-highlight-color: transparent; color: #214b39; background: #f3e3b4; border: 2px solid #fff3ce; box-shadow: 0 2px 7px #15362366, inset 0 -3px #dac58a; }
+#scope svg { pointer-events: none; }
+#scope:active { transform: scale(.95); }
+#scope:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+#scope[aria-pressed="false"] .lower, #scope[aria-pressed="true"] .lift { display: none; }
+@media (orientation: landscape) { .touch.ready #scope { display: grid; } }
+@media (max-width: 740px) { #hint { font-size: 12px; max-width: 47vw; white-space: normal; text-align: center; } }
 #bench { display: none; position: fixed; top: calc(env(safe-area-inset-top) + 12px); left: 50%; transform: translateX(-50%); padding: 7px 14px; border-radius: 18px; pointer-events: none; font: 12px system-ui; background: #132f23dc; white-space: nowrap; }
 @media (orientation: landscape) { .ready #bench { display: block; } }
 #rotate { color: #efdda3; gap: 6px; }

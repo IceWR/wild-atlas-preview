@@ -6,15 +6,25 @@
   <meta name="theme-color" content="#183e34">
   <title>西双版纳 · 雨林漫步 | Wild Atlas</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=M09">
 </head>
 <body>
   <canvas id="valley" tabindex="0" aria-label="西双版纳雨林漫步"></canvas>
   <div id="pad" aria-label="左侧移动，右侧转向">
     <div id="stick"><div id="knob"></div></div>
-    <span id="hint">左侧移动 · 推满奔跑　 右侧滑动转向</span>
+    <span id="hint">左侧移动 · 推满奔跑　 右侧转向 · 点望远镜观察</span>
   </div>
-  <aside id="desktop">点击画面开始　 WASD 移动　 Shift 奔跑　 鼠标转向</aside>
+  <button id="scope" type="button" aria-label="举起望远镜" aria-pressed="false">
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <g class="lift">
+        <path d="M3 20 7 9Q8 7 11 7Q14 7 14 10L14 21 M18 21 18 10Q18 7 21 7Q24 7 25 9L29 20M14 13H18M14 17H18M10 7V5H13V7M19 7V5H22V7"/>
+        <circle cx="8.5" cy="21" r="5.5"/><circle cx="23.5" cy="21" r="5.5"/>
+        <path d="M6 21Q6 19 8 18.5M21 21Q21 19 23 18.5"/>
+      </g>
+      <path class="lower" d="M6 11H12V5M20 5V11H26M6 21H12V27M20 27V21H26M6 5L12 11M26 5L20 11M6 27L12 21M26 27L20 21"/>
+    </svg>
+  </button>
+  <aside id="desktop">点击画面开始　 WASD 移动　 Shift 奔跑　 鼠标转向　 按住右键举镜</aside>
   <section id="load" role="status">
     <svg width="76" height="76" viewBox="0 0 80 80" fill="none" aria-hidden="true">
       <circle cx="40" cy="40" r="37" stroke="#e6cd85" stroke-opacity=".42"/>
@@ -36,7 +46,7 @@
     <h1>请将手机横过来</h1>
     <p>双手探索西双版纳雨林</p>
   </section>
-  <script src="pad.js"></script>
+  <script src="pad.js?v=M09"></script>
   <script>
     const canvas = document.querySelector('#valley')
     const load = document.querySelector('#load')
@@ -55,7 +65,15 @@
     }
     retry.onclick = () => location.reload()
     canvas.addEventListener('webglcontextlost', () => fail('WebGL context lost'))
-    canvas.addEventListener('pointerdown', () => document.querySelector('#desktop').hidden = true)
+    // 在手势事件内同步申请锁定。等待 Unity 下一帧时浏览器可能已经结束手势。
+    canvas.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || e.pointerType !== 'mouse' || document.pointerLockElement
+          || document.body.classList.contains('touch') || !document.body.classList.contains('ready')) return
+      canvas.requestPointerLock?.()?.catch(() => {})
+    })
+    document.addEventListener('pointerlockchange', () => {
+      document.querySelector('#desktop').hidden = document.pointerLockElement === canvas
+    })
     const loader = document.createElement('script')
     loader.src = 'Build/Web.loader.js'
     loader.onerror = () => fail('Loader unavailable')
@@ -65,7 +83,7 @@
           dataUrl: 'Build/Web.data.unityweb',
           frameworkUrl: 'Build/Web.framework.js.unityweb',
           codeUrl: 'Build/Web.wasm.unityweb',
-          companyName: 'Wild Atlas', productName: 'Valley', productVersion: 'M05',
+          companyName: 'Wild Atlas', productName: 'Valley', productVersion: 'M09',
           devicePixelRatio: Math.min(devicePixelRatio, 1.5, 1280 / Math.max(innerWidth, innerHeight)),
           showBanner(text, type) { if (type === 'error') fail(text); else console.warn(text) }
         }, fraction => {

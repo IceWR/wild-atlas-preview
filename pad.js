@@ -16,10 +16,44 @@
     stick.removeAttribute('style')
     stick.classList.remove('running')
   }
-  function reset() {
+  const scope = document.querySelector('#scope')
+  let tap
+  function setScope(active) {
     clearMove()
-    right = undefined
+    right = tap = undefined
     axes[3] = axes[4] = 0
+    axes[7] = Number(active)
+    scope.setAttribute('aria-pressed', String(active))
+    scope.setAttribute('aria-label', active ? '放下望远镜' : '举起望远镜')
+    stick.hidden = active
+  }
+  function toggle() {
+    if (!touch || document.hidden || innerHeight > innerWidth || !document.body.classList.contains('ready')) return
+    hint.hidden = true
+    setScope(!axes[7])
+  }
+  // 用独立指针处理按钮，另一根手指仍压着摇杆时也能停下。拖离或系统取消不切换。
+  scope.addEventListener('pointerdown', e => {
+    if (tap || e.button !== 0) return
+    e.preventDefault()
+    scope.setPointerCapture(e.pointerId)
+    tap = {id: e.pointerId, x: e.clientX, y: e.clientY}
+  })
+  scope.addEventListener('pointermove', e => {
+    if (tap?.id === e.pointerId && Math.hypot(tap.x-e.clientX,tap.y-e.clientY) > 12) tap = undefined
+  })
+  scope.addEventListener('pointerup', e => {
+    if (tap?.id !== e.pointerId) return
+    if (document.elementFromPoint(e.clientX,e.clientY)?.closest('#scope')) toggle()
+    tap = undefined
+  })
+  for (const event of ['pointercancel','lostpointercapture'])
+    scope.addEventListener(event, e => { if (tap?.id === e.pointerId) tap = undefined })
+  scope.addEventListener('click', e => { if (e.detail === 0 && !e.pointerType) toggle() })
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') reset() })
+  document.querySelector('#valley').addEventListener('contextmenu', e => e.preventDefault())
+  function reset() {
+    setScope(false)
   }
   function release(e) {
     if (left === e.pointerId) clearMove()
@@ -49,7 +83,7 @@
     if (!touch || document.hidden || innerHeight > innerWidth) return
     e.preventDefault()
     if (e.clientX < innerWidth * .5) {
-      if (left !== undefined) return
+      if (axes[7] || left !== undefined) return
       left = e.pointerId
       const rect = stick.getBoundingClientRect()
       x = rect.left + rect.width / 2
@@ -150,6 +184,7 @@
 
   window.valleyPad = {
     read(index) {
+      if (index === 8) return Number(document.pointerLockElement?.id === 'valley')
       if (index === 0 && sample) sample()
       const value = axes[index] || 0
       if (index === 3 || index === 4) axes[index] = 0
